@@ -19,9 +19,18 @@
 # `immutable` would be the wrong place for something meant to be swapped out.
 # Delete the key and the grid goes back to empty boxes.
 
+# `wall` is the end-of-month photo of every page taped up together, shown full
+# width above that year's grid. A photograph, so it's on the CDN via
+# bin/prepare-photo --no-exif like the days themselves. Optional.
+
 - year: 2026
   list_url: "https://www.instagram.com/inktober/p/DcvuJxSpkRA/"
   placeholder: "/images/inktober-placeholder.jpg"
+  wall:
+    src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/inktober-2026/wall-of-31.jpg"
+    alt: "All thirty-one Inktober 2026 drawings taped to a textured beige wall in five rows, seven to a row and three on the last, in order from the green apple on day 1 to the flexing stick figure on day 31."
+    width: 2048
+    height: 1542
   prompts:
     - Apple          # 1
     - Relic          # 2

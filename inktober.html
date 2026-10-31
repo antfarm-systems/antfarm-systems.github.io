@@ -61,6 +61,14 @@ banner:                      # drawn above the title by _layouts/default.html
       </p>
     {% endif %}
 
+    {% if y.wall %}
+      <img src="{{ y.wall.src }}" alt="{{ y.wall.alt | escape }}"
+           width="{{ y.wall.width }}" height="{{ y.wall.height }}"
+           loading="lazy" decoding="async"
+           class="db w-100 br2 mb4"
+           style="height: auto;">
+    {% endif %}
+
     <ol class="list pa0 ma0 flex flex-wrap">
       {% for prompt in y.prompts %}
         {% assign n = forloop.index %}
