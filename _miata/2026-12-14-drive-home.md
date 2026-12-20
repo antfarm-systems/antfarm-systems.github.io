@@ -6,10 +6,16 @@ excerpt: "Picked up the Miata in Erie and drove it home."
 route: "Erie, CO → home"
 miles:            # TODO: trip miles
 odometer:         # TODO: odometer when parked at home
-top:              # down | up | half
-weather:          # e.g. "clear, low sun"
+top: down
+weather: "cold — felt like the 20s"
 temp_f:           # e.g. 41
-photos: []        # bin/prepare-photo miata-2006 <file> --no-exif --upload, then paste the block here
+photos: []
+photo_drive_home:
+  src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/on-the-highway.jpg"
+  alt: "The Miata, top down, seen through the windshield of the car behind on a sunny highway"
+  width: 1536
+  height: 962
+  exif: false
 ---
 {% include photo.html photo=page.photo_drive_home %}
 

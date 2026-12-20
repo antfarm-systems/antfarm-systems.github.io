@@ -97,9 +97,84 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   Market value now: {% include miata-money.html n=value.median %} (median of {{ value.sales }} comparable auction sales, {{ value.as_of | date: "%b %Y" }}).
 </p>
 
+<h2 class="f5 mt4 mb2">Every expense</h2>
+<p class="f7 silver mt0 mb2">Filter by category; click a column to sort. Totals follow the filter.</p>
+<div id="mx-chips" class="mb2" role="group" aria-label="Filter by category"></div>
+<div class="overflow-auto">
+<table id="mx-ledger" class="f6 w-100 collapse" style="font-variant-numeric: tabular-nums;">
+  <thead><tr class="bb b--light-gray">
+    <th class="tl pv2 pointer" data-k="date">Date</th>
+    <th class="tl pv2 pointer" data-k="category">Category</th>
+    <th class="tl pv2 pointer" data-k="note">What</th>
+    <th class="tr pv2 pointer" data-k="odometer">Odometer</th>
+    <th class="tr pv2 pointer" data-k="amount">Amount</th>
+  </tr></thead>
+  <tbody></tbody>
+  <tfoot><tr><td class="pv2 b" colspan="4" id="mx-count"></td><td class="pv2 tr b" id="mx-total"></td></tr></tfoot>
+</table>
+</div>
+<noscript><p class="f7 silver">Turn on JavaScript for the filterable list; the category totals above have everything.</p></noscript>
+<script>
+(function () {
+  // One row per ledger line, straight from _data/miata/ledger.yml.
+  var rows = {{ ledger | jsonify }};
+  var money = function (n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var cats = ["all"].concat(Array.from(new Set(rows.map(function (r) { return r.category; }))).sort());
+  var state = { cat: "running", key: "date", dir: -1 };
+  // "running" = everything but the purchase, which is the useful default view.
+  cats.splice(1, 0, "running");
+  var chips = document.getElementById("mx-chips");
+  chips.innerHTML = cats.map(function (c) {
+    return '<button type="button" data-c="' + esc(c) + '" class="f7 mr1 mb1 pv1 ph2 br-pill ba b--light-gray pointer" ' +
+           'style="background:transparent;color:inherit;font:inherit;font-size:.75rem">' + esc(c === "running" ? "running costs" : c) + "</button>";
+  }).join("");
+  function render() {
+    var list = rows.filter(function (r) {
+      return state.cat === "all" ? true : state.cat === "running" ? r.category !== "purchase" : r.category === state.cat;
+    }).sort(function (a, b) {
+      var x = a[state.key], y = b[state.key];
+      if (x == null) return 1; if (y == null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * state.dir;
+    });
+    document.querySelector("#mx-ledger tbody").innerHTML = list.map(function (r) {
+      return '<tr class="bb b--light-gray"><td class="pv2 nowrap">' + esc(r.date) + '</td><td class="pv2">' + esc(r.category) +
+             '</td><td class="pv2">' + esc(r.note) + (r.vendor ? ' <span class="silver">&middot; ' + esc(r.vendor) + "</span>" : "") +
+             '</td><td class="pv2 tr">' + (r.odometer ? Number(r.odometer).toLocaleString("en-US") : "") +
+             '</td><td class="pv2 tr">' + money(r.amount) + "</td></tr>";
+    }).join("") || '<tr><td class="pv2 silver" colspan="5">Nothing in this category yet.</td></tr>';
+    var total = list.reduce(function (t, r) { return t + Number(r.amount || 0); }, 0);
+    document.getElementById("mx-count").textContent = list.length + " item" + (list.length === 1 ? "" : "s");
+    document.getElementById("mx-total").textContent = money(total);
+    chips.querySelectorAll("button").forEach(function (b) {
+      var on = b.dataset.c === state.cat;
+      b.setAttribute("aria-pressed", on);
+      b.style.fontWeight = on ? "700" : "400";
+      b.style.borderColor = on ? "currentColor" : "";
+    });
+    document.querySelectorAll("#mx-ledger th").forEach(function (th) {
+      th.setAttribute("aria-sort", th.dataset.k === state.key ? (state.dir > 0 ? "ascending" : "descending") : "none");
+      th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.k === state.key ? (state.dir > 0 ? " ▲" : " ▼") : "");
+    });
+  }
+  chips.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { state.cat = b.dataset.c; render(); } });
+  document.querySelectorAll("#mx-ledger th").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var k = th.dataset.k;
+      state.dir = k === state.key ? -state.dir : (k === "amount" || k === "date" || k === "odometer" ? -1 : 1);
+      state.key = k; render();
+    });
+  });
+  render();
+})();
+</script>
+
 <h2 class="f5 mt4 mb2">Up next</h2>
 {%- assign due_count = 0 -%}
 <ul class="f6 mt0 pl3">
+  {%- for u in site.data.miata.upcoming -%}{%- assign due_count = due_count | plus: 1 -%}
+  <li class="mb1"><b>{{ u.item }}</b>{% if u.when %} &middot; {{ u.when | date: "%a %b %-d" }}{% endif %}{% if u.status %} &middot; <span class="silver">{{ u.status }}</span>{% endif %}{% if u.who %} &middot; {{ u.who }}{% endif %}{% if u.link %} &middot; <a class="link blue hover-mid-gray" href="{{ u.link }}">details</a>{% endif %}{% if u.note %}<br><span class="f7 silver">{{ u.note }}</span>{% endif %}</li>
+  {%- endfor -%}
   {%- for e in ledger -%}
     {%- if e.next_due_miles or e.next_due_date -%}{%- assign due_count = due_count | plus: 1 -%}
   <li>{{ e.note }}{% if e.next_due_miles %} &middot; at {% include miata-money.html n=e.next_due_miles plain=true %} mi{% endif %}{% if e.next_due_date %} &middot; by {{ e.next_due_date | date: "%B %Y" }}{% endif %}</li>
@@ -127,7 +202,20 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   <a class="w-50 w-third-ns pa2 link dark-gray" href="{{ d.url | relative_url }}">
     <div class="ba b--light-gray br2 overflow-hidden h-100">
       {%- assign ph = d.photos | first -%}
-      {%- if ph -%}<img src="{{ ph.thumb | default: ph.src }}" alt="{{ ph.alt }}" loading="lazy" class="db w-100" style="aspect-ratio: 4 / 3; object-fit: cover;">{%- endif -%}
+      {%- unless ph -%}
+        {%- comment -%}
+          No photos list? Use the first image in the entry's own body — e.g. a
+          `{% raw %}{% include photo.html photo=page.photo_drive_home %}{% endraw %}`. Collection docs render before
+          pages, so d.content is already HTML here.
+        {%- endcomment -%}
+        {%- if d.content contains '<img src="' -%}
+          {%- assign ph_src = d.content | split: '<img src="' | slice: 1 | first | split: '"' | first -%}
+          {%- assign ph_alt = d.content | split: '<img src="' | slice: 1 | first | split: 'alt="' | slice: 1 | first | split: '"' | first -%}
+        {%- endif -%}
+      {%- endunless -%}
+      {%- if ph -%}<img src="{{ ph.thumb | default: ph.src }}" alt="{{ ph.alt }}" loading="lazy" class="db w-100" style="aspect-ratio: 4 / 3; object-fit: cover;">
+      {%- elsif ph_src -%}<img src="{{ ph_src }}" alt="{{ ph_alt }}" loading="lazy" class="db w-100" style="aspect-ratio: 4 / 3; object-fit: cover;">{%- endif -%}
+      {%- assign ph_src = nil -%}{%- assign ph_alt = nil -%}
       <div class="pa2">
         <div class="f6 b">{{ d.title }}</div>
         <div class="f7 silver">{{ d.date | date: "%b %-d, %Y" }}{% if d.miles %} &middot; {{ d.miles }} mi{% endif %}{% if d.top %} &middot; top {{ d.top }}{% endif %}</div>

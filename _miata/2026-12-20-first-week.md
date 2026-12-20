@@ -17,11 +17,6 @@ photos:
     width: 1542
     height: 2048
     exif: false
-  - src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/on-the-highway.jpg"
-    alt: "The Miata, top down, seen through the windshield of the car behind on a sunny highway"
-    width: 1536
-    height: 962
-    exif: false
   - src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/christmas-lights-1.jpg"
     alt: "A ranch house lit up for Christmas, with a Merry Christmas sign and snowmen, seen from the Miata at night"
     width: 2048

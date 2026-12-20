@@ -1,0 +1,25 @@
+# Planned or scheduled things that haven't cost anything yet. Feeds "Up next" on /miata/,
+# above the ledger's next-due service items. Remove an entry (and log the cost with
+# `bin/miata cost`) once it's done.
+#   item    what it is
+#   when    YYYY-MM-DD if scheduled; leave out if not yet scheduled
+#   status  free text: "scheduled", "parts bought", "not yet scheduled", …
+#   who     shop or "DIY"
+#   link    optional URL (e.g. the shop's inspection-request page)
+#   note    optional one line
+
+- item: "Plates, title and registration"
+  when: 2026-12-21
+  status: scheduled
+  who: county DMV
+  note: "Sales tax plus title and registration fees."
+
+- item: "Replace the coolant expansion tank"
+  status: parts bought
+  who: DIY
+  note: "Moroso 63779 aluminum tank and a fluid extractor are in hand."
+
+- item: "Post-purchase inspection, fluids and recommendations"
+  status: not yet scheduled
+  who: Coyote Motors, Boulder
+  link: https://www.luiscerezo.org/miata-2006-inspection-request/

@@ -35,6 +35,6 @@ purchase:
 # (purchase + running costs − resale), in its own words.
 guide_scenarios:
   - { label: "A — $10,000 NB2, decent car with deferred maintenance", net: 2950 }
-  - { label: "B — $15,000 NB2 or excellent NA, already sorted", net: 2300 }
-  - { label: "C — $15,000 NC3 (2013–2015)", net: 4550 }
-  - { label: "D — $7,500 project NA", net: 3400 }
+  - { label: "B — $11,000 NB2 or excellent NA, already sorted", net: 2300 }
+  - { label: "C — $15,000 Excellent NC3 Club (2013–2015)", net: 4550 }
+  - { label: "D — $4,500 project NA", net: 0 }
