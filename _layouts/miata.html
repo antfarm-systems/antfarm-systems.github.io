@@ -1,0 +1,69 @@
+---
+layout: default
+---
+{%- comment -%}
+One drive or one shop visit for the Miata. Wraps default.html like the Inktober days, so
+it gets the header, nav, date line, prev/next arrows (within the collection) and signoff.
+
+Front matter carries the facts; the body is Luis's notes and can be empty.
+
+  kind: drive | visit
+  odometer:  reading at the end (drives) or at drop-off (visits)
+  photos:    list of photo maps from bin/prepare-photo (src, alt, width, height, exif…)
+
+Drives also take: route, miles, top (down | up | half), weather, temp_f.
+Visits also take:  shop, town, states, findings, correction (lists of lines),
+                   recommended (list of {item, due_miles, due_date}), cost, invoice (CDN URL).
+
+Styled inline and with Tachyons only — stylesheets/style.css is cached four hours.
+{%- endcomment -%}
+{%- assign mono = "font-family: 'Cousine', monospace;" -%}
+<p class="f7 ttu tracked silver mt0 mb3" style="{{ mono }}">
+  Miata &middot; {% if page.kind == "visit" %}Shop visit{% else %}Drive{% endif %}
+  {%- if page.odometer %} &middot; {% include miata-money.html n=page.odometer plain=true %} mi on the clock{% endif -%}
+</p>
+
+{%- if page.kind == "visit" -%}
+<dl class="f6 lh-copy mt0 mb4">
+  {%- if page.shop %}<dt class="b dib w4">Shop</dt><dd class="dib ml0">{{ page.shop }}{% if page.town %}, {{ page.town }}{% endif %}</dd><br>{% endif -%}
+  {%- if page.cost %}<dt class="b dib w4">Cost</dt><dd class="dib ml0">${{ page.cost }}</dd><br>{% endif -%}
+  {%- if page.invoice %}<dt class="b dib w4">Invoice</dt><dd class="dib ml0"><a class="link blue hover-mid-gray" href="{{ page.invoice }}">PDF</a> <span class="silver">(personal details redacted)</span></dd>{% endif -%}
+</dl>
+
+{%- assign sections = "states|Customer states,findings|Findings,correction|Correction" | split: "," -%}
+{%- for s in sections -%}
+  {%- assign kv = s | split: "|" -%}
+  {%- assign lines = page[kv[0]] -%}
+  {%- if lines and lines.size > 0 -%}
+<h3 class="f6 ttu tracked mt4 mb2" style="{{ mono }}">{{ kv[1] }}</h3>
+<ul class="mt0 pl3">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if page.recommended and page.recommended.size > 0 -%}
+<h3 class="f6 ttu tracked mt4 mb2" style="{{ mono }}">Recommended / deferred</h3>
+<ul class="mt0 pl3">
+  {%- for r in page.recommended -%}
+  <li>{{ r.item }}{% if r.due_miles %} &middot; by {{ r.due_miles }} mi{% endif %}{% if r.due_date %} &middot; by {{ r.due_date | date: "%B %Y" }}{% endif %}</li>
+  {%- endfor -%}
+</ul>
+{%- endif -%}
+
+{%- else -%}
+<dl class="f6 lh-copy mt0 mb4">
+  {%- if page.route %}<dt class="b dib w4">Route</dt><dd class="dib ml0">{{ page.route }}</dd><br>{% endif -%}
+  {%- if page.miles %}<dt class="b dib w4">Miles</dt><dd class="dib ml0">{{ page.miles }}</dd><br>{% endif -%}
+  {%- if page.top %}<dt class="b dib w4">Top</dt><dd class="dib ml0">{{ page.top }}</dd><br>{% endif -%}
+  {%- if page.weather or page.temp_f %}<dt class="b dib w4">Weather</dt><dd class="dib ml0">{{ page.weather }}{% if page.temp_f %}{% if page.weather %}, {% endif %}{{ page.temp_f }}&deg;F{% endif %}</dd>{% endif -%}
+</dl>
+{%- endif -%}
+
+{%- for ph in page.photos -%}
+  {% include photo.html photo=ph %}
+{%- endfor -%}
+
+{{ content }}
+
+<p class="mt4 mb0 f7">
+  <a href="{{ "/miata/" | relative_url }}" class="link blue hover-mid-gray">&larr; the Miata</a>
+</p>

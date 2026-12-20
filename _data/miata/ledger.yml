@@ -1,0 +1,36 @@
+# Every dollar, one line each, newest at the bottom. `bin/miata cost` appends here.
+#   date        YYYY-MM-DD
+#   category    purchase | tax-reg | insurance | fuel | service | repair | parts | tires |
+#               mods | detailing | events | other
+#   amount      dollars, number (no $ or commas)
+#   odometer    reading at the time, if known
+#   vendor      who got paid (shop/station name and town — never an address)
+#   note        one line
+#   visit       slug of the _miata/ visit page this belongs to, if any
+#   next_due_miles / next_due_date   for service items: when it's due again
+
+- date: 2026-12-14
+  category: purchase
+  amount: 9500
+  odometer: 75039           # leaving the seller's driveway
+  vendor: private seller, Erie CO
+  note: "Bought it. Cash, private sale."
+
+# TODO: Colorado registration, title fee and sales/ownership tax once paid at the county.
+
+- date: 2026-12-13
+  category: other
+  amount: 20.0
+  vendor: "USAA"
+  note: "Wire transfer fee for the purchase"
+
+- date: 2026-12-14
+  category: tax-reg
+  amount: 35.0
+  odometer: 75053
+  note: "Emissions test (for Colorado registration)"
+
+- date: 2026-12-14
+  category: parts
+  amount: 5.87
+  note: "CR2025 batteries, 6-pack: 2 for the key fobs, 4 spares"

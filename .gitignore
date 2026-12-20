@@ -22,3 +22,16 @@ TODO.md
 # keeping copies here would put the megabytes back in the repo we sent them to
 # S3 to avoid. Jekyll would also try to publish them.
 tmp/
+
+# Claude Code. Public repo, so allowlist: only the shared, reviewed pieces are
+# tracked (skills, agents, commands). Everything else in .claude/ is machine-local
+# — settings.local.json holds personal permissions and local paths, and future
+# tool state (worktrees, caches, logs) should never ride along in a commit.
+.claude/*
+!.claude/skills/
+!.claude/agents/
+!.claude/commands/
+# Belt and braces, wherever they end up:
+**/settings.local.json
+**/*.local.json
+CLAUDE.local.md

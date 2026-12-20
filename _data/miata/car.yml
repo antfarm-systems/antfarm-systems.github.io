@@ -1,0 +1,40 @@
+# The car. Spec straight off the original window sticker (Monroney), which came with it.
+name: ""                    # TBD — Luis and Leslie are thinking about it
+year: 2006
+make: Mazda
+model: MX-5 Miata
+trim: Grand Touring
+generation: NC1
+transmission: 6-speed manual
+exterior: Copper Red Mica
+interior: Saddle Tan leather
+top: tan cloth soft top
+vin_last6: "110106"         # full VIN stays off the site
+options:
+  - name: Suspension Package
+    msrp: 500
+    includes: [sport-tuned suspension, limited-slip differential, Bilstein shocks]
+  - name: Premium Package 2
+    msrp: 1600
+    includes: [xenon HID headlights, traction control, dynamic stability control, advanced keyless entry, anti-theft alarm]
+msrp_total: 27095           # incl. $560 destination
+sold_new_by: Biddulph Mazda, Peoria, Arizona
+
+history: >-
+  Bought new in 2006 by Amy's father. In 2017 he bought a new Miata and passed this one
+  to Amy and Jason. They sold it in December 2026 because they bought a 2026. Three
+  Miatas in one family, and it was serviced at McDonald Mazda North most of its life.
+
+purchase:
+  date: 2026-12-14
+  price: 9500
+  odometer: 75039           # leaving the seller's driveway, 12/14
+  from: private sale, Erie, Colorado
+
+# Yardstick for the dashboard: the buying guide's two-year net cost-of-ownership scenarios
+# (purchase + running costs − resale), in its own words.
+guide_scenarios:
+  - { label: "A — $10,000 NB2, decent car with deferred maintenance", net: 2950 }
+  - { label: "B — $15,000 NB2 or excellent NA, already sorted", net: 2300 }
+  - { label: "C — $15,000 NC3 (2013–2015)", net: 4550 }
+  - { label: "D — $7,500 project NA", net: 3400 }

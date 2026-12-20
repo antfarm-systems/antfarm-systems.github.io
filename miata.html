@@ -1,0 +1,156 @@
+---
+title: The Miata
+permalink: /miata/
+excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every drive and every shop visit, tracked."
+---
+{%- comment -%}
+  Dashboard for the Miata. Builds itself from:
+    _data/miata/car.yml     the car (spec from the window sticker) and the purchase
+    _data/miata/ledger.yml  every dollar, one line each
+    _data/miata/value.yml   what comparable cars are selling for (refreshed quarterly)
+    _miata/*.md             drives (kind: drive) and shop visits (kind: visit)
+  Nothing to edit here as entries get added. `bin/miata` appends to the ledger and
+  stubs drive/visit files.
+
+  Styled with Tachyons + inline style only: stylesheets/style.css is cached four hours.
+{%- endcomment -%}
+{%- assign car = site.data.miata.car -%}
+{%- assign ledger = site.data.miata.ledger -%}
+{%- assign value = site.data.miata.value -%}
+{%- assign entries = site.miata | sort: "date" | reverse -%}
+{%- assign drives = entries | where: "kind", "drive" -%}
+{%- assign visits = entries | where: "kind", "visit" -%}
+{%- assign mono = "font-family: 'Cousine', monospace;" -%}
+
+{%- comment -%} Totals {%- endcomment -%}
+{%- assign total = 0 -%}{%- assign running = 0 -%}
+{%- assign odo_max = car.purchase.odometer -%}
+{%- for e in ledger -%}
+  {%- assign total = total | plus: e.amount -%}
+  {%- unless e.category == "purchase" -%}{%- assign running = running | plus: e.amount -%}{%- endunless -%}
+  {%- if e.odometer and e.odometer > odo_max -%}{%- assign odo_max = e.odometer -%}{%- endif -%}
+{%- endfor -%}
+{%- for e in site.miata -%}
+  {%- if e.odometer and e.odometer > odo_max -%}{%- assign odo_max = e.odometer -%}{%- endif -%}
+{%- endfor -%}
+{%- assign miles = odo_max | minus: car.purchase.odometer -%}
+{%- assign net = total | minus: value.median -%}
+{%- assign now_s = site.time | date: "%s" | plus: 0 -%}
+{%- assign bought_s = car.purchase.date | date: "%s" | plus: 0 -%}
+{%- assign days = now_s | minus: bought_s | divided_by: 86400 | plus: 1 -%}
+
+<p class="f7 ttu tracked silver mt0 mb3" style="{{ mono }}">
+  {{ car.year }} {{ car.model }} {{ car.trim }} &middot; {{ car.generation }} &middot; {{ car.transmission }}
+  &middot; {{ car.exterior }} / {{ car.interior }}
+</p>
+
+<p class="lh-copy">
+  {{ car.history }}
+</p>
+{%- comment -%} Luis: your intro goes here, in your words. {%- endcomment -%}
+
+<div class="flex flex-wrap nl2 nr2 mv4">
+  {%- capture t1 %}{% include miata-money.html n=total %}{% endcapture -%}
+  {%- capture t2 %}{% include miata-money.html n=running %}{% endcapture -%}
+  {%- capture t3 %}{% include miata-money.html n=miles plain=true %}{% endcapture -%}
+  {%- if net < 0 -%}{%- assign ahead = net | times: -1 -%}
+    {%- capture t4 %}{% include miata-money.html n=ahead %} ahead{% endcapture -%}
+  {%- else -%}{%- capture t4 %}{% include miata-money.html n=net %}{% endcapture -%}{%- endif -%}
+  {%- if miles > 0 -%}
+    {%- assign cpm = running | times: 100 | divided_by: miles | round -%}
+    {%- assign cpm_d = cpm | divided_by: 100 -%}{%- assign cpm_c = cpm | modulo: 100 | plus: 100 | append: "" | slice: 1, 2 -%}
+    {%- capture t5 %}${{ cpm_d }}.{{ cpm_c }}{% endcapture -%}
+  {%- else -%}{%- capture t5 %}—{% endcapture -%}{%- endif -%}
+  {%- assign tiles = "Spent so far|" | append: t1 | append: "|incl. the purchase" | append: ";;Running costs|" | append: t2 | append: "|everything since" | append: ";;Miles driven|" | append: t3 | append: "|since " | append: car.purchase.date | append: ";;Running cost / mile|" | append: t5 | append: "|excl. the purchase" | append: ";;Net cost if sold today|" | append: t4 | append: "|spent minus market value" -%}
+  {%- assign tiles = tiles | split: ";;" -%}
+  {%- for tile in tiles -%}
+    {%- assign tp = tile | split: "|" -%}
+  <div class="w-50 w-third-ns pa2">
+    <div class="ba b--light-gray br2 pa3 h-100">
+      <div class="f7 ttu tracked silver" style="{{ mono }}">{{ tp[0] }}</div>
+      <div class="f3 b mv1" style="font-variant-numeric: tabular-nums;">{{ tp[1] | strip }}</div>
+      <div class="f7 silver">{{ tp[2] }}</div>
+    </div>
+  </div>
+  {%- endfor -%}
+  <div class="w-50 w-third-ns pa2">
+    <div class="ba b--light-gray br2 pa3 h-100">
+      <div class="f7 ttu tracked silver" style="{{ mono }}">Days owned</div>
+      <div class="f3 b mv1" style="font-variant-numeric: tabular-nums;">{{ days }}</div>
+      <div class="f7 silver">{{ drives.size }} drive{% unless drives.size == 1 %}s{% endunless %} &middot; {{ visits.size }} shop visit{% unless visits.size == 1 %}s{% endunless %}</div>
+    </div>
+  </div>
+</div>
+
+<h2 class="f5 mt4 mb2">Where the money went</h2>
+{%- assign by_cat = ledger | group_by: "category" -%}
+<table class="f6 w-100 collapse mb2" style="font-variant-numeric: tabular-nums;">
+  {%- for g in by_cat -%}
+    {%- assign sum = 0 -%}{%- for e in g.items -%}{%- assign sum = sum | plus: e.amount -%}{%- endfor -%}
+  <tr class="bb b--light-gray"><td class="pv2">{{ g.name }}</td><td class="pv2 silver">{{ g.items.size }} item{% unless g.items.size == 1 %}s{% endunless %}</td><td class="pv2 tr">{% include miata-money.html n=sum %}</td></tr>
+  {%- endfor -%}
+  <tr><td class="pv2 b">Total</td><td></td><td class="pv2 tr b">{% include miata-money.html n=total %}</td></tr>
+</table>
+<p class="f7 silver mt2 mb4">
+  Yardstick, from the buying guide — two-year net cost of ownership (purchase + running − resale):
+  {% for s in car.guide_scenarios %}{{ s.label }} ≈ {% include miata-money.html n=s.net %}{% unless forloop.last %} &middot; {% endunless %}{% endfor %}.
+  Market value now: {% include miata-money.html n=value.median %} (median of {{ value.sales }} comparable auction sales, {{ value.as_of | date: "%b %Y" }}).
+</p>
+
+<h2 class="f5 mt4 mb2">Up next</h2>
+{%- assign due_count = 0 -%}
+<ul class="f6 mt0 pl3">
+  {%- for e in ledger -%}
+    {%- if e.next_due_miles or e.next_due_date -%}{%- assign due_count = due_count | plus: 1 -%}
+  <li>{{ e.note }}{% if e.next_due_miles %} &middot; at {% include miata-money.html n=e.next_due_miles plain=true %} mi{% endif %}{% if e.next_due_date %} &middot; by {{ e.next_due_date | date: "%B %Y" }}{% endif %}</li>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for v in visits -%}{%- for r in v.recommended -%}{%- assign due_count = due_count | plus: 1 -%}
+  <li>{{ r.item }}{% if r.due_miles %} &middot; by {% include miata-money.html n=r.due_miles plain=true %} mi{% endif %}{% if r.due_date %} &middot; by {{ r.due_date | date: "%B %Y" }}{% endif %} <a class="link blue hover-mid-gray" href="{{ v.url | relative_url }}">(from {{ v.shop | default: "a visit" }})</a></li>
+  {%- endfor -%}{%- endfor -%}
+  {%- if due_count == 0 %}<li class="silver">Nothing logged yet.</li>{% endif -%}
+</ul>
+
+<h2 class="f5 mt4 mb2">Shop visits</h2>
+{%- if visits.size > 0 -%}
+<ul class="f6 mt0 pl3">
+  {%- for v in visits -%}
+  <li><a class="link blue hover-mid-gray" href="{{ v.url | relative_url }}">{{ v.date | date: "%b %-d, %Y" }} — {{ v.title }}</a>{% if v.shop %} &middot; {{ v.shop }}{% endif %}{% if v.cost %} &middot; ${{ v.cost }}{% endif %}</li>
+  {%- endfor -%}
+</ul>
+{%- else -%}<p class="f6 silver">None yet.</p>{%- endif -%}
+
+<h2 class="f5 mt4 mb2">Drives</h2>
+{%- if drives.size > 0 -%}
+<div class="flex flex-wrap nl2 nr2">
+  {%- for d in drives -%}
+  <a class="w-50 w-third-ns pa2 link dark-gray" href="{{ d.url | relative_url }}">
+    <div class="ba b--light-gray br2 overflow-hidden h-100">
+      {%- assign ph = d.photos | first -%}
+      {%- if ph -%}<img src="{{ ph.thumb | default: ph.src }}" alt="{{ ph.alt }}" loading="lazy" class="db w-100" style="aspect-ratio: 4 / 3; object-fit: cover;">{%- endif -%}
+      <div class="pa2">
+        <div class="f6 b">{{ d.title }}</div>
+        <div class="f7 silver">{{ d.date | date: "%b %-d, %Y" }}{% if d.miles %} &middot; {{ d.miles }} mi{% endif %}{% if d.top %} &middot; top {{ d.top }}{% endif %}</div>
+      </div>
+    </div>
+  </a>
+  {%- endfor -%}
+</div>
+{%- else -%}<p class="f6 silver">None yet.</p>{%- endif -%}
+
+<h2 class="f5 mt4 mb2">Milestones</h2>
+<ul class="f6 mt0 pl3 list">
+  {%- assign ms = "First drive home|drive1;First shop visit|visit1;1,000 miles|1000;5,000 miles|5000;Running cost under $1 a mile|cpm1;80,000 on the clock|odo80k" | split: ";" -%}
+  {%- for m in ms -%}
+    {%- assign mp = m | split: "|" -%}{%- assign done = false -%}
+    {%- case mp[1] -%}
+      {%- when "drive1" -%}{%- if drives.size > 0 -%}{%- assign done = true -%}{%- endif -%}
+      {%- when "visit1" -%}{%- if visits.size > 0 -%}{%- assign done = true -%}{%- endif -%}
+      {%- when "1000" -%}{%- if miles >= 1000 -%}{%- assign done = true -%}{%- endif -%}
+      {%- when "5000" -%}{%- if miles >= 5000 -%}{%- assign done = true -%}{%- endif -%}
+      {%- when "cpm1" -%}{%- if miles > 0 and cpm and cpm < 100 and running > 0 -%}{%- assign done = true -%}{%- endif -%}
+      {%- when "odo80k" -%}{%- if odo_max >= 80000 -%}{%- assign done = true -%}{%- endif -%}
+    {%- endcase -%}
+  <li class="mb1">{% if done %}<span class="green">&#10003;</span>{% else %}<span class="silver">&#9675;</span>{% endif %} {{ mp[0] }}</li>
+  {%- endfor -%}
+</ul>

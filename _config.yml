@@ -19,6 +19,9 @@ links:
   - name:         Inktober
     url:          /inktober/
     external:     false
+  - name:         Miata
+    url:          /miata/
+    external:     false
   - name:         About The AntFarm
     url:          /about
     external:     false
@@ -35,6 +38,13 @@ collections:
   inktober:
     output: true
     permalink: /inktober/:path
+  # The 2006 MX-5: one file per drive (`kind: drive`) or shop visit (`kind: visit`),
+  # named by date. Same reasoning as Inktober — kept out of site.posts so a year of
+  # commutes doesn't bury the writing. Money lives in _data/miata/ledger.yml.
+  #   _miata/2026-12-14-drive-home.md  ->  /miata/2026-12-14-drive-home
+  miata:
+    output: true
+    permalink: /miata/:path
 
 defaults:
   - values:
@@ -45,6 +55,11 @@ defaults:
     values:
       layout: "inktober" # wraps default.html and prints the day/prompt line + photo
       author: "luis"     # they're all his hand
+  - scope:
+      type: "miata"
+    values:
+      layout: "miata"    # wraps default.html; prints the drive/visit facts + photos
+      author: "luis"
 
 include:
   - "*.txt"

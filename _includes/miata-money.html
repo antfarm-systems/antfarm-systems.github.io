@@ -1,0 +1,20 @@
+{%- comment -%}
+Whole-number formatter for the Miata pages: 12345.6 -> "$12,346" (or "12,346" with plain=true).
+Usage: {% include miata-money.html n=total %}   ·   {% include miata-money.html n=odo plain=true %}
+Handles 0–9,999,999, which covers dollars and odometers for this car's lifetime.
+{%- endcomment -%}
+{%- assign mm_n = include.n | default: 0 | plus: 0 | round -%}
+{%- assign mm_neg = false -%}{%- if mm_n < 0 -%}{%- assign mm_neg = true -%}{%- assign mm_n = mm_n | times: -1 -%}{%- endif -%}
+{%- if mm_n >= 1000000 -%}
+  {%- assign mm_m = mm_n | divided_by: 1000000 -%}
+  {%- assign mm_k = mm_n | modulo: 1000000 | divided_by: 1000 | plus: 1000 | append: "" | slice: 1, 3 -%}
+  {%- assign mm_r = mm_n | modulo: 1000 | plus: 1000 | append: "" | slice: 1, 3 -%}
+  {%- assign mm_s = mm_m | append: "," | append: mm_k | append: "," | append: mm_r -%}
+{%- elsif mm_n >= 1000 -%}
+  {%- assign mm_k = mm_n | divided_by: 1000 -%}
+  {%- assign mm_r = mm_n | modulo: 1000 | plus: 1000 | append: "" | slice: 1, 3 -%}
+  {%- assign mm_s = mm_k | append: "," | append: mm_r -%}
+{%- else -%}
+  {%- assign mm_s = mm_n | append: "" -%}
+{%- endif -%}
+{%- if mm_neg %}−{% endif %}{% unless include.plain %}${% endunless %}{{ mm_s }}

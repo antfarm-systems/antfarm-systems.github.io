@@ -316,6 +316,87 @@ Social cards fall back to `/images/ant.png`: a CDN photo can't be an `image:` co
 `/images/covers/inktober-<year>.jpg` in and `bin/inktober-day` picks it up for the whole
 year automatically.
 
+## The Miata lives in a collection too
+
+Luis bought a car on 2026-12-14: a **2006 MX-5 Miata Grand Touring (NC1)**, six-speed,
+Copper Red Mica over Saddle Tan leather, with the Suspension Package (limited-slip,
+Bilsteins) and Premium Package 2. `/miata/` tracks every dollar, every drive and every
+shop visit. It's indexable and shows real dollar figures — both deliberate choices.
+The car doesn't have a name yet; the URL stays `/miata/` until it does, and a rename
+needs a redirect from the old path.
+
+### Where things live
+
+| What | File | Notes |
+|---|---|---|
+| The car | `_data/miata/car.yml` | Spec from the original window sticker, purchase, family history, the buying guide's two-year cost scenarios |
+| Money | `_data/miata/ledger.yml` | One entry per expense. **The only source of truth for dollars** — visit pages link to ledger lines, they don't hold their own totals |
+| Market value | `_data/miata/value.yml` | Auction-comps median, refreshed quarterly from the notes repo's comps pull |
+| Drives and visits | `_miata/<date>-<slug>.md` | `kind: drive` or `kind: visit`; layout `miata` comes from a scoped default |
+| Dashboard | `miata.html` | Builds itself from the above; nothing to edit as entries are added |
+
+Same reasoning as Inktober: a collection keeps a year of commutes out of `site.posts`,
+the feed and the prev/next arrows, for free. Don't move entries into `_posts/`.
+
+### Adding entries: use `bin/miata`
+
+```sh
+bin/miata cost 41.20 fuel --odo 75210 --vendor "Shell, Erie"
+bin/miata drive "Peak to Peak" --route "Nederland → Estes Park" --miles 112 --top down --photo <file> --upload
+bin/miata visit "Coyote Motors" --town Boulder --odo 75600 --states "Clunk over bumps, front left"
+bin/miata status
+```
+
+It **appends** to `ledger.yml` as text so the comments at the top survive — don't rewrite
+the file through a YAML dump. Ledger categories are a fixed list (`purchase, tax-reg,
+insurance, fuel, service, repair, parts, tires, mods, detailing, events, other`); add one
+to both `bin/miata` and the ledger header comment, never ad hoc. It writes files and
+never commits.
+
+### Shop visits use the "three Cs"
+
+`states` (what Luis noticed and asked, **in his words — quote him, don't paraphrase**),
+`findings` (what the shop found), `correction` (what they did), and `recommended` (items
+with `due_miles`/`due_date`, which feed "Up next" on the dashboard). The cost goes in the
+ledger with `visit: <slug>`.
+
+### Privacy — not negotiable
+
+- **No home location, ever.** Drive routes name towns or roads, never an address; a drive
+  starting or ending at home says "home". Automatic GPS logs, when they arrive, get
+  privacy zones (drop the first/last ~0.5 mi and anything near home) before anything is
+  written here.
+- **No speeds, no minute-level timestamps.**
+- **VIN: last six only** (`car.yml` has `vin_last6`). No plates in photos; crop or blur.
+- **Photos: `bin/prepare-photo miata-2006 <file> --no-exif`** — phone shots, so no camera
+  line, and it strips GPS. If it refuses to upload, that's a real finding.
+- **Shop invoices (PDFs) do *not* go through `prepare-photo`.** That pipeline stamps
+  Luis's copyright, and an invoice is the shop's document. They go under
+  `public/antfarm/miata/docs/` on the same bucket and CDN, and **must be truly redacted
+  first**: delete the text (PyMuPDF `add_redact_annot` + `apply_redactions`, or rasterize
+  after masking), because a black box drawn over a PDF leaves the address underneath,
+  searchable. Strip PDF metadata, then re-read the output and refuse to upload if the
+  home address, phone or email is still in it. Unredacted originals never enter this repo.
+
+### Voice
+
+The dashboard intro and each entry's body are Luis's to write — leave the
+`{%- comment -%} Luis: … {%- endcomment -%}` stubs for him. Facts in front matter
+(miles, cost, findings) are fair game to fill in from receipts and logs; prose isn't.
+
+### Things that bite
+
+- `miata.html` builds the headline tiles by joining strings with `|` and `;;` and
+  splitting. A label or value containing either breaks the tile; milestones use `;`
+  for the same reason (`1,000 miles` has a comma).
+- `_includes/miata-money.html` rounds to whole numbers on purpose. Cents live in the
+  ledger, not on the page.
+- "Net cost if sold today" is total spent minus `value.median`, and shows "$N ahead" when
+  that's negative. If the value file goes stale the number lies — refresh it quarterly with
+  the **`miata-value` skill** (`.claude/skills/miata-value/SKILL.md`), which re-pulls BaT and
+  Cars & Bids results and runs `bin/miata value`. `value.yml` is generated; don't hand-edit it.
+- Inline styles and Tachyons only, as with Inktober (`style.css` is cached four hours).
+
 ## Email: this domain doesn't send any
 
 As of September 2026, `antfarm.systems` is locked down to receive-only. Nothing here

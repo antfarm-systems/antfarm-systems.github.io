@@ -1,0 +1,306 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""
+bin/miata — log the Miata: money, drives, shop visits. Writes files, never commits.
+
+  bin/miata cost 41.20 fuel --odo 75210 --vendor "Shell, Erie"
+  bin/miata cost 98.50 service --note "Coolant expansion tank" --odo 75300 --next-miles 150000
+  bin/miata drive "Peak to Peak" --route "Nederland → Estes Park" --miles 112 --top down \
+        --weather "clear" --temp 48 --photo ~/src/tmp-photos-for-uploads/p1.jpg --upload
+  bin/miata visit "Coyote Motors" --town Boulder --odo 75600 \
+        --states "Clunk over bumps, front left, worse cold" --states "Check coolant tank"
+  bin/miata status
+  bin/miata value --comps ~/Documents/notestoself/MiataIsAlwaysTheAnswer/comps/nc_comps.json
+
+Money goes to _data/miata/ledger.yml (appended as text, so the comments survive).
+Drives and visits go to _miata/<date>-<slug>.md. Photos run through
+bin/prepare-photo <album> --no-exif (GPS and serials stripped; it refuses to upload
+otherwise) and the printed block is pasted into `photos:`. Leave --upload off for a
+dry run of the photo step. Review with `bundle exec jekyll serve`, then commit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import re
+import statistics
+import subprocess
+import sys
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER = os.path.join(ROOT, "_data", "miata", "ledger.yml")
+CAR = os.path.join(ROOT, "_data", "miata", "car.yml")
+ENTRIES = os.path.join(ROOT, "_miata")
+ALBUM = "miata-2006"
+VALUE = os.path.join(ROOT, "_data", "miata", "value.yml")
+CATEGORIES = ["purchase", "tax-reg", "insurance", "fuel", "service", "repair", "parts",
+              "tires", "mods", "detailing", "events", "other"]
+
+
+def q(s: str) -> str:
+    """YAML-safe double-quoted string."""
+    return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def slugify(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60] or "entry"
+
+
+def today() -> str:
+    return dt.date.today().isoformat()
+
+
+def photo_blocks(files: list[str], upload: bool) -> list[str]:
+    """Run each file through bin/prepare-photo and turn its `photo:` block into a list item."""
+    out = []
+    for f in files:
+        cmd = [os.path.join(ROOT, "bin", "prepare-photo"), ALBUM, os.path.expanduser(f), "--no-exif"]
+        if upload:
+            cmd.append("--upload")
+        res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        if res.returncode != 0:
+            sys.exit(f"prepare-photo failed for {f}:\n{res.stderr or res.stdout}")
+        lines = (res.stdout + res.stderr).splitlines()
+        try:
+            i = next(n for n, l in enumerate(lines) if l.strip() == "photo:")
+        except StopIteration:
+            sys.exit(f"no photo: block from prepare-photo for {f}")
+        body = [l for l in lines[i + 1:] if l.startswith("  ")]
+        item = ["  - " + body[0].strip()] + ["    " + l.strip() for l in body[1:]]
+        out.append("\n".join(item))
+        if not upload:
+            print(f"  (dry run) {f} prepared but not uploaded — re-run with --upload", file=sys.stderr)
+    return out
+
+
+def write_entry(date: str, title: str, front: list[str], body: str) -> str:
+    os.makedirs(ENTRIES, exist_ok=True)
+    path = os.path.join(ENTRIES, f"{date}-{slugify(title)}.md")
+    if os.path.exists(path):
+        sys.exit(f"{os.path.relpath(path, ROOT)} already exists — edit it instead")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("---\n" + "\n".join(front) + "\n---\n" + body)
+    return path
+
+
+def cmd_cost(a) -> None:
+    if a.category not in CATEGORIES:
+        sys.exit(f"category must be one of: {', '.join(CATEGORIES)}")
+    lines = [f"- date: {a.date}", f"  category: {a.category}", f"  amount: {a.amount}"]
+    if a.odo:
+        lines.append(f"  odometer: {a.odo}")
+    if a.vendor:
+        lines.append(f"  vendor: {q(a.vendor)}")
+    lines.append(f"  note: {q(a.note or a.category)}")
+    if a.visit:
+        lines.append(f"  visit: {a.visit}")
+    if a.next_miles:
+        lines.append(f"  next_due_miles: {a.next_miles}")
+    if a.next_date:
+        lines.append(f"  next_due_date: {a.next_date}")
+    block = "\n" + "\n".join(lines) + "\n"
+    with open(LEDGER, "a", encoding="utf-8") as fh:
+        fh.write(block)
+    yaml.safe_load(open(LEDGER, encoding="utf-8"))  # still valid YAML, or this raises
+    print(f"appended to {os.path.relpath(LEDGER, ROOT)}:{block}")
+
+
+def cmd_drive(a) -> None:
+    front = ["kind: drive", f"title: {q(a.title)}", f"date: {a.date}",
+             f"excerpt: {q(a.excerpt or a.title)}"]
+    for k, v in (("route", a.route), ("weather", a.weather)):
+        if v:
+            front.append(f"{k}: {q(v)}")
+    for k, v in (("miles", a.miles), ("odometer", a.odo), ("temp_f", a.temp)):
+        if v is not None:
+            front.append(f"{k}: {v}")
+    if a.top:
+        front.append(f"top: {a.top}")
+    photos = photo_blocks(a.photo, a.upload)
+    front.append("photos:" + ("\n" + "\n".join(photos) if photos else " []"))
+    body = "{%- comment -%} Notes about the drive, in your words. {%- endcomment -%}\n"
+    print("wrote", os.path.relpath(write_entry(a.date, a.title, front, body), ROOT))
+
+
+def cmd_visit(a) -> None:
+    title = a.title or f"{a.shop} visit"
+    front = ["kind: visit", f"title: {q(title)}", f"date: {a.date}",
+             f"excerpt: {q(a.excerpt or title)}", f"shop: {q(a.shop)}"]
+    if a.town:
+        front.append(f"town: {q(a.town)}")
+    if a.odo:
+        front.append(f"odometer: {a.odo}")
+    front.append("states:" + ("".join(f"\n  - {q(s)}" for s in a.states) if a.states else " []"))
+    front += ["findings: []      # what the shop found", "correction: []    # what they did",
+              "recommended: []   # - { item: \"…\", due_miles: 80000 }",
+              "cost:             # total; also log it: bin/miata cost N repair --visit <slug>",
+              "invoice:          # redacted PDF on the CDN"]
+    photos = photo_blocks(a.photo, a.upload)
+    front.append("photos:" + ("\n" + "\n".join(photos) if photos else " []"))
+    body = "{%- comment -%} What happened, in your words. {%- endcomment -%}\n"
+    print("wrote", os.path.relpath(write_entry(a.date, title, front, body), ROOT))
+
+
+def current_odometer(car: dict, ledger: list) -> int:
+    odos = [car["purchase"]["odometer"]] + [e["odometer"] for e in ledger if e.get("odometer")]
+    for f in (os.listdir(ENTRIES) if os.path.isdir(ENTRIES) else []):
+        if f.endswith(".md"):
+            fm = yaml.safe_load(open(os.path.join(ENTRIES, f), encoding="utf-8").read().split("---")[1]) or {}
+            if fm.get("odometer"):
+                odos.append(fm["odometer"])
+    return max(odos)
+
+
+EXCLUDE = re.compile(r"PRHT|Retractable|Power[- ]Folding|\bRF\b|Mazdaspeed|Anniversary|Limited|Race|Cup", re.I)
+
+
+def quantile(xs: list[int], q: float) -> float:
+    xs = sorted(xs)
+    if not xs:
+        return 0
+    i = (len(xs) - 1) * q
+    lo, hi = int(i), min(int(i) + 1, len(xs) - 1)
+    return xs[lo] + (xs[hi] - xs[lo]) * (i - lo)
+
+
+def cmd_value(a) -> None:
+    """Market value from auction comps: same generation, soft top, same gearbox, unmodified,
+    sold in the last 24 months, mileage near the car's current odometer. Widens if thin."""
+    car = yaml.safe_load(open(CAR, encoding="utf-8"))
+    ledger = yaml.safe_load(open(LEDGER, encoding="utf-8")) or []
+    odo = current_odometer(car, ledger)
+    data = json_load(os.path.expanduser(a.comps))
+    gens = {"NC1": (2006, 2008), "NC2": (2009, 2012), "NC3": (2013, 2015)}
+    y0, y1 = gens.get(car.get("generation"), (car["year"], car["year"]))
+    gear = "6" if "6" in str(car.get("transmission")) else "5"
+    since = (dt.date.today() - dt.timedelta(days=730)).isoformat()
+
+    def band(gears, slack):
+        return [c for c in data["comps"]
+                if c["sold"] and c.get("modified") is not True and c.get("year") and y0 <= c["year"] <= y1
+                and c.get("gearbox") in gears and c["date"] >= since
+                and not EXCLUDE.search(c["title"] + " " + (c.get("subtitle") or ""))
+                and c.get("mileage") is not None and abs(c["mileage"] - odo) <= slack]
+
+    for gears, slack, label in (([gear], 30000, f"{gear}-speed, ±30k mi"),
+                                ([gear], 45000, f"{gear}-speed, ±45k mi"),
+                                (["5", "6"], 45000, "any manual, ±45k mi")):
+        rows = band(gears, slack)
+        if len(rows) >= a.min_sales:
+            break
+    prices = [c["price"] for c in rows]
+    if not prices:
+        sys.exit("no comparable sales — check the comps file")
+    trim = car.get("trim", "")
+    same_trim = [c["price"] for c in rows if trim and trim.lower() in (c["title"] + " " + (c.get("subtitle") or "")).lower()]
+    closest = sorted(rows, key=lambda c: abs(c["mileage"] - odo))[:5]
+
+    out = [
+        "# What it's worth now — GENERATED by `bin/miata value`; don't hand-edit.",
+        "# Median of comparable sold auctions on Bring a Trailer + Cars & Bids (hammer price, USD).",
+        f"as_of: {dt.date.today().isoformat()}",
+        f"comps_pulled: {data.get('fetched', '')}",
+        f"odometer_used: {odo}",
+        f"band: {q(f'{y0}–{y1} soft-top, {label}, unmodified, sold since {since}')}",
+        f"sales: {len(prices)}",
+        f"median: {round(statistics.median(prices))}",
+        f"middle_half: [{round(quantile(prices, .25))}, {round(quantile(prices, .75))}]",
+    ]
+    if len(same_trim) >= 3:
+        out.append(f"{slugify(trim).replace('-', '_')}_median: {round(statistics.median(same_trim))}   # {len(same_trim)} {trim} sales in the band")
+    out.append("closest:   # nearest on mileage")
+    for c in closest:
+        out.append(f"  - {{ date: {c['date']}, source: {q(c['source'])}, year: {c['year']}, miles: {c['mileage']}, price: {c['price']}, title: {q(c['title'][:60])} }}")
+    note = a.note or (f"Auction prices. Thin band ({len(prices)} sales)." if len(prices) < a.min_sales else "Auction prices.")
+    out.append(f"note: {q(note)}")
+    old = open(VALUE, encoding="utf-8").read() if os.path.exists(VALUE) else ""
+    old_median = (yaml.safe_load(old) or {}).get("median") if old else None
+    open(VALUE, "w", encoding="utf-8").write("\n".join(out) + "\n")
+    print("\n".join(out))
+    if old_median:
+        d = round(statistics.median(prices)) - old_median
+        print(f"\nmedian {old_median:,} -> {round(statistics.median(prices)):,} ({d:+,})")
+
+
+def json_load(path: str) -> dict:
+    import json
+    return json.load(open(path, encoding="utf-8"))
+
+
+def cmd_status(_a) -> None:
+    car = yaml.safe_load(open(CAR, encoding="utf-8"))
+    ledger = yaml.safe_load(open(LEDGER, encoding="utf-8")) or []
+    total = sum(e["amount"] for e in ledger)
+    running = sum(e["amount"] for e in ledger if e["category"] != "purchase")
+    odo = current_odometer(car, ledger)
+    miles = odo - car["purchase"]["odometer"]
+    print(f"spent ${total:,.0f}  (running ${running:,.0f})  ·  {miles:,} mi since purchase"
+          + (f"  ·  ${running / miles:.2f}/mi" if miles else ""))
+    n = len([f for f in os.listdir(ENTRIES) if f.endswith(".md")]) if os.path.isdir(ENTRIES) else 0
+    print(f"{n} drive/visit pages in _miata/")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("cost", help="append a line to the ledger")
+    c.add_argument("amount", type=float)
+    c.add_argument("category")
+    c.add_argument("--date", default=today())
+    c.add_argument("--odo", type=int)
+    c.add_argument("--vendor")
+    c.add_argument("--note")
+    c.add_argument("--visit", help="slug of the _miata/ visit page")
+    c.add_argument("--next-miles", type=int)
+    c.add_argument("--next-date")
+    c.set_defaults(fn=cmd_cost)
+
+    d = sub.add_parser("drive", help="write a drive page")
+    d.add_argument("title")
+    d.add_argument("--date", default=today())
+    d.add_argument("--route")
+    d.add_argument("--miles", type=float)
+    d.add_argument("--odo", type=int)
+    d.add_argument("--top", choices=["down", "up", "half"])
+    d.add_argument("--weather")
+    d.add_argument("--temp", type=int)
+    d.add_argument("--excerpt")
+    d.add_argument("--photo", action="append", default=[])
+    d.add_argument("--upload", action="store_true")
+    d.set_defaults(fn=cmd_drive)
+
+    v = sub.add_parser("visit", help="write a shop-visit page")
+    v.add_argument("shop")
+    v.add_argument("--title")
+    v.add_argument("--date", default=today())
+    v.add_argument("--town")
+    v.add_argument("--odo", type=int)
+    v.add_argument("--states", action="append", default=[], help="one 'customer states' line; repeat")
+    v.add_argument("--excerpt")
+    v.add_argument("--photo", action="append", default=[])
+    v.add_argument("--upload", action="store_true")
+    v.set_defaults(fn=cmd_visit)
+
+    m = sub.add_parser("value", help="recompute _data/miata/value.yml from an auction comps JSON")
+    m.add_argument("--comps", required=True, help="comps JSON from the notes repo's auction_comps.py")
+    m.add_argument("--min-sales", type=int, default=6, help="widen the band below this many sales")
+    m.add_argument("--note")
+    m.set_defaults(fn=cmd_value)
+
+    s = sub.add_parser("status", help="totals")
+    s.set_defaults(fn=cmd_status)
+
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
