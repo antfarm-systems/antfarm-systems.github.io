@@ -34,3 +34,15 @@
   category: parts
   amount: 5.87
   note: "CR2025 batteries, 6-pack: 2 for the key fobs, 4 spares"
+
+- date: 2026-12-19
+  category: parts
+  amount: 340.28
+  vendor: "Amazon"
+  note: "Moroso 63779 aluminum coolant expansion tank (NC), incl. tax"
+
+- date: 2026-12-19
+  category: parts
+  amount: 13.91
+  vendor: "Amazon"
+  note: "SEDY 500cc fluid extractor (for the coolant swap), incl. tax"
