@@ -11,4 +11,6 @@ weather:          # e.g. "clear, low sun"
 temp_f:           # e.g. 41
 photos: []        # bin/prepare-photo miata-2006 <file> --no-exif --upload, then paste the block here
 ---
-{%- comment -%} Luis: a few lines about the first drive, in your words. {%- endcomment -%}
+{% include photo.html photo=page.photo_drive_home %}
+
+feels like was in the 20's. still had to drive with the top down.
