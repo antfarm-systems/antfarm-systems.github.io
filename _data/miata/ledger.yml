@@ -1,7 +1,10 @@
 # Every dollar, one line each, newest at the bottom. `bin/miata cost` appends here.
 #   date        YYYY-MM-DD
-#   category    purchase | tax-reg | insurance | fuel | service | repair | parts | tires |
+#   category    purchase | acquisition | tax-reg | insurance | fuel | service | repair | parts | tires |
 #               mods | detailing | events | other
+#               acquisition = one-time costs of buying it (sales tax, first title/registration,
+#               the emissions test needed for the sale, wire fee). Not counted as running costs.
+#               Later renewals and emissions tests are tax-reg.
 #   amount      dollars, number (no $ or commas)
 #   odometer    reading at the time, if known
 #   vendor      who got paid (shop/station name and town — never an address)
@@ -19,16 +22,16 @@
 # TODO: Colorado registration, title fee and sales/ownership tax once paid at the county.
 
 - date: 2026-12-13
-  category: other
+  category: acquisition
   amount: 20.0
   vendor: "USAA"
   note: "Wire transfer fee for the purchase"
 
 - date: 2026-12-14
-  category: tax-reg
+  category: acquisition
   amount: 35.0
   odometer: 75053
-  note: "Emissions test (for Colorado registration)"
+  note: "Emissions test required for the sale (first registration)"
 
 - date: 2026-12-14
   category: parts
@@ -46,3 +49,15 @@
   amount: 13.91
   vendor: "Amazon"
   note: "SEDY 500cc fluid extractor (for the coolant swap), incl. tax"
+
+- date: 2026-12-21
+  category: acquisition
+  amount: 842.18
+  vendor: "Boulder County (Longmont office)"
+  note: "Sales/use tax on the purchase: state, county, Longmont, RTD, SCFD"
+
+- date: 2026-12-21
+  category: acquisition
+  amount: 117.91
+  vendor: "Boulder County (Longmont office)"
+  note: "Title, registration and plates (incl. $22.50 optional disability donation)"

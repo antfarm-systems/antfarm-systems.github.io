@@ -8,12 +8,6 @@
 #   link    optional URL (e.g. the shop's inspection-request page)
 #   note    optional one line
 
-- item: "Plates, title and registration"
-  when: 2026-12-21
-  status: scheduled
-  who: county DMV
-  note: "Sales tax plus title and registration fees."
-
 - item: "Replace the coolant expansion tank"
   status: parts bought
   who: DIY

@@ -348,10 +348,16 @@ bin/miata status
 ```
 
 It **appends** to `ledger.yml` as text so the comments at the top survive — don't rewrite
-the file through a YAML dump. Ledger categories are a fixed list (`purchase, tax-reg,
+the file through a YAML dump. Ledger categories are a fixed list (`purchase, acquisition, tax-reg,
 insurance, fuel, service, repair, parts, tires, mods, detailing, events, other`); add one
 to both `bin/miata` and the ledger header comment, never ad hoc. It writes files and
 never commits.
+
+**`acquisition` vs `tax-reg`.** `acquisition` is one-time costs of *buying* the car — sales/use
+tax, the first title/registration/plates, the emissions test that the sale required, the wire
+fee. It counts in "Spent so far" and net cost but **not** in running costs or cost per mile
+(neither does `purchase`). Annual registration renewals and later emissions tests are `tax-reg`
+— including the emissions test needed when the car is eventually sold.
 
 ### Shop visits use the "three Cs"
 

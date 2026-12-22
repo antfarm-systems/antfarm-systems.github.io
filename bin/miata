@@ -40,7 +40,7 @@ CAR = os.path.join(ROOT, "_data", "miata", "car.yml")
 ENTRIES = os.path.join(ROOT, "_miata")
 ALBUM = "miata-2006"
 VALUE = os.path.join(ROOT, "_data", "miata", "value.yml")
-CATEGORIES = ["purchase", "tax-reg", "insurance", "fuel", "service", "repair", "parts",
+CATEGORIES = ["purchase", "acquisition", "tax-reg", "insurance", "fuel", "service", "repair", "parts",
               "tires", "mods", "detailing", "events", "other"]
 
 
@@ -238,7 +238,7 @@ def cmd_status(_a) -> None:
     car = yaml.safe_load(open(CAR, encoding="utf-8"))
     ledger = yaml.safe_load(open(LEDGER, encoding="utf-8")) or []
     total = sum(e["amount"] for e in ledger)
-    running = sum(e["amount"] for e in ledger if e["category"] != "purchase")
+    running = sum(e["amount"] for e in ledger if e["category"] not in ("purchase", "acquisition"))
     odo = current_odometer(car, ledger)
     miles = odo - car["purchase"]["odometer"]
     print(f"spent ${total:,.0f}  (running ${running:,.0f})  ·  {miles:,} mi since purchase"

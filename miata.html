@@ -27,7 +27,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
 {%- assign odo_max = car.purchase.odometer -%}
 {%- for e in ledger -%}
   {%- assign total = total | plus: e.amount -%}
-  {%- unless e.category == "purchase" -%}{%- assign running = running | plus: e.amount -%}{%- endunless -%}
+  {%- unless e.category == "purchase" or e.category == "acquisition" -%}{%- assign running = running | plus: e.amount -%}{%- endunless -%}
   {%- if e.odometer and e.odometer > odo_max -%}{%- assign odo_max = e.odometer -%}{%- endif -%}
 {%- endfor -%}
 {%- for e in site.miata -%}
@@ -61,7 +61,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
     {%- assign cpm_d = cpm | divided_by: 100 -%}{%- assign cpm_c = cpm | modulo: 100 | plus: 100 | append: "" | slice: 1, 2 -%}
     {%- capture t5 %}${{ cpm_d }}.{{ cpm_c }}{% endcapture -%}
   {%- else -%}{%- capture t5 %}—{% endcapture -%}{%- endif -%}
-  {%- assign tiles = "Spent so far|" | append: t1 | append: "|incl. the purchase" | append: ";;Running costs|" | append: t2 | append: "|everything since" | append: ";;Miles driven|" | append: t3 | append: "|since " | append: car.purchase.date | append: ";;Running cost / mile|" | append: t5 | append: "|excl. the purchase" | append: ";;Net cost if sold today|" | append: t4 | append: "|spent minus market value" -%}
+  {%- assign tiles = "Spent so far|" | append: t1 | append: "|incl. the purchase" | append: ";;Running costs|" | append: t2 | append: "|excl. the car and buying costs" | append: ";;Miles driven|" | append: t3 | append: "|since " | append: car.purchase.date | append: ";;Running cost / mile|" | append: t5 | append: "|excl. buying costs" | append: ";;Net cost if sold today|" | append: t4 | append: "|spent minus market value" -%}
   {%- assign tiles = tiles | split: ";;" -%}
   {%- for tile in tiles -%}
     {%- assign tp = tile | split: "|" -%}
@@ -122,7 +122,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var cats = ["all"].concat(Array.from(new Set(rows.map(function (r) { return r.category; }))).sort());
   var state = { cat: "running", key: "date", dir: -1 };
-  // "running" = everything but the purchase, which is the useful default view.
+  // "running" = everything but the purchase and one-time acquisition costs — the default view.
   cats.splice(1, 0, "running");
   var chips = document.getElementById("mx-chips");
   chips.innerHTML = cats.map(function (c) {
@@ -131,7 +131,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   }).join("");
   function render() {
     var list = rows.filter(function (r) {
-      return state.cat === "all" ? true : state.cat === "running" ? r.category !== "purchase" : r.category === state.cat;
+      return state.cat === "all" ? true : state.cat === "running" ? (r.category !== "purchase" && r.category !== "acquisition") : r.category === state.cat;
     }).sort(function (a, b) {
       var x = a[state.key], y = b[state.key];
       if (x == null) return 1; if (y == null) return -1;
