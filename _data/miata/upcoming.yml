@@ -8,11 +8,6 @@
 #   link    optional URL (e.g. the shop's inspection-request page)
 #   note    optional one line
 
-- item: "Replace the coolant expansion tank"
-  status: parts bought
-  who: DIY
-  note: "Moroso 63779 aluminum tank and a fluid extractor are in hand."
-
 - item: "Post-purchase inspection, fluids and recommendations"
   status: not yet scheduled
   who: Coyote Motors, Boulder
