@@ -11,10 +11,10 @@ findings:
   - "Old tank: yellowed and brittle-looking, with crust around the cap neck and seams."
 correction:
   - "Removed the OEM tank and fitted a Moroso 63779 aluminum expansion tank, reusing the cap and hoses."
-  - "Topped up coolant and idled it (roughly 20 minutes, untimed) with the heater on to check for leaks."
+  - "Topped off with about 500 ml of Mazda FL22 coolant, then idled it (roughly 20 minutes, untimed) with the heater on to check for leaks."
 recommended:
   - { item: "Read ~136°F idling with the heater on at 25°F outside — likely just the cold. Re-check fully warm on a 15–20 minute drive; if it stays well under ~190°F, bleed the system and check the thermostat" }
-cost: 354.19      # parts only, already in the ledger (tank + fluid extractor)
+cost: 382.77      # parts only, already in the ledger (tank, fluid extractor, FL22 coolant)
 invoice:
 photos:
   - src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/old-coolant-tank.jpg"

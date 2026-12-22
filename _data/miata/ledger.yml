@@ -63,3 +63,10 @@
   amount: 117.91
   vendor: "Boulder County (Longmont office)"
   note: "Title, registration and plates (incl. $22.50 optional disability donation)"
+
+- date: 2026-12-22
+  category: parts
+  amount: 28.58
+  vendor: "McDonald Mazda North (parts)"
+  note: "Mazda FL22 coolant, 1 gal: ~500 ml to top off after the tank swap, rest on the shelf"
+  visit: 2026-12-22-coolant-expansion-tank-swap
