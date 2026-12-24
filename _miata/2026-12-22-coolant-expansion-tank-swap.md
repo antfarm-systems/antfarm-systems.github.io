@@ -33,4 +33,4 @@ photos:
     height: 2048
     exif: false
 ---
-Swapped the coolant expansion tank in the garage: out with the yellowed OEM plastic, in with a Moroso aluminum tank. No leaks after idling it with the heat on. It was 25°F out and the OBD gauge read cool, so a proper warm-up drive is the next check.
+Swapped the coolant expansion tank in the garage: out with the yellowed OEM plastic, in with a Moroso aluminum tank. Topped it off with about 500 ml of genuine Mazda FL22 coolant (bought a gallon; the rest is on the shelf). No leaks after idling it with the heat on. It was 25°F out and the OBD gauge read cool, so a proper warm-up drive is the next check.

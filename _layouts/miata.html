@@ -33,7 +33,8 @@ Styled inline and with Tachyons only — stylesheets/style.css is cached four ho
 {%- assign sections = "states|Customer states,findings|Findings,correction|Correction" | split: "," -%}
 {%- for s in sections -%}
   {%- assign kv = s | split: "|" -%}
-  {%- assign lines = page[kv[0]] -%}
+  {%- assign key = kv[0] -%}
+  {%- assign lines = page[key] -%}
   {%- if lines and lines.size > 0 -%}
 <h3 class="f6 ttu tracked mt4 mb2" style="{{ mono }}">{{ kv[1] }}</h3>
 <ul class="mt0 pl3">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
