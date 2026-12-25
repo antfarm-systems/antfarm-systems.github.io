@@ -12,8 +12,7 @@ findings:
 correction:
   - "Removed the OEM tank and fitted a Moroso 63779 aluminum expansion tank, reusing the cap and hoses."
   - "Topped off with about 500 ml of Mazda FL22 coolant, then idled it (roughly 20 minutes, untimed) with the heater on to check for leaks."
-recommended:
-  - { item: "Read ~136°F idling with the heater on at 25°F outside — likely just the cold. Re-check fully warm on a 15–20 minute drive; if it stays well under ~190°F, bleed the system and check the thermostat" }
+recommended: []
 cost: 382.77      # parts only, already in the ledger (tank, fluid extractor, FL22 coolant)
 invoice:
 photos:
@@ -34,3 +33,5 @@ photos:
     exif: false
 ---
 Swapped the coolant expansion tank in the garage: out with the yellowed OEM plastic, in with a Moroso aluminum tank. Topped it off with about 500 ml of genuine Mazda FL22 coolant (bought a gallon; the rest is on the shelf). No leaks after idling it with the heat on. It was 25°F out and the OBD gauge read cool, so a proper warm-up drive is the next check.
+
+**Update 12/25:** on a real drive it held steady at 170°F and peaked at 190°F.

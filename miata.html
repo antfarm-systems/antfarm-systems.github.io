@@ -39,6 +39,31 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
 {%- assign bought_s = car.purchase.date | date: "%s" | plus: 0 -%}
 {%- assign days = now_s | minus: bought_s | divided_by: 86400 | plus: 1 -%}
 
+<style>
+  /* Copper Red and Saddle Tan. Inline on purpose: style.css is cached four hours. */
+  .mx { --copper: #a8392f; --tan: #b98255; }
+  .mx h2 { color: var(--copper); border-bottom: 2px solid var(--tan); padding-bottom: .3rem; }
+  .mx-tile { border-top: 4px solid var(--copper) !important; }
+  .mx-hero { display: block; width: 100%; height: auto; border-radius: 8px; border-bottom: 6px solid var(--copper); }
+  .mx-odo { display: flex; justify-content: center; gap: 3px; font: 700 2.2rem/1 'Cousine', monospace; }
+  .mx-wheel { display: block; height: 1.4em; width: 1em; overflow: hidden; border-radius: 4px;
+    background: linear-gradient(#000, #3a3a3a 50%, #000); color: #f4efe6; text-align: center; }
+  .mx-wheel:last-child { background: linear-gradient(#5c1d17, var(--copper) 50%, #5c1d17); }
+  .mx-reel { display: block; animation: mx-roll 2.2s cubic-bezier(.2,.8,.2,1); }
+  .mx-reel i { display: block; height: 1.4em; line-height: 1.4em; font-style: normal; }
+  @keyframes mx-roll { from { transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .mx-reel { animation: none; } }
+  .mx-line { list-style: none; margin: 0; padding: 0 0 0 1.2rem; border-left: 3px solid var(--tan); }
+  .mx-line li { position: relative; margin: 0 0 1.1rem; }
+  .mx-line li::before { content: ""; position: absolute; left: calc(-1.2rem - 8px); top: .3em; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--tan); border: 2px solid var(--copper); }
+  .mx-line li.mx-now::before { background: var(--copper); }
+</style>
+<div class="mx">
+
+<img class="mx-hero" src="https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006-inspection/driveway.jpg"
+     alt="The Copper Red 2006 MX-5 Miata, top down, in a driveway" width="2048" height="952">
+
 <p class="f7 ttu tracked silver mt0 mb3" style="{{ mono }}">
   {{ car.year }} {{ car.model }} {{ car.trim }} &middot; {{ car.generation }} &middot; {{ car.transmission }}
   &middot; {{ car.exterior }} / {{ car.interior }}
@@ -48,6 +73,19 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   {{ car.history }}
 </p>
 {%- comment -%} Luis: your intro goes here, in your words. {%- endcomment -%}
+
+{%- assign odo_digits = odo_max | plus: 1000000 | append: "" | slice: 1, 6 -%}
+<div class="mv4 tc">
+  <div class="mx-odo" role="img" aria-label="Odometer: {{ odo_max }} miles">
+    {%- for i in (0..5) -%}
+      {%- assign d = odo_digits | slice: i, 1 | plus: 0 -%}
+    <span class="mx-wheel" aria-hidden="true"><span class="mx-reel" style="transform: translateY(-{{ d | times: 1.4 | round: 1 }}em);">
+      {%- for n in (0..9) %}<i>{{ n }}</i>{% endfor -%}
+    </span></span>
+    {%- endfor -%}
+  </div>
+  <div class="f7 ttu tracked silver mt2" style="{{ mono }}">on the clock</div>
+</div>
 
 <div class="flex flex-wrap nl2 nr2 mv4">
   {%- capture t1 %}{% include miata-money.html n=total %}{% endcapture -%}
@@ -66,7 +104,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   {%- for tile in tiles -%}
     {%- assign tp = tile | split: "|" -%}
   <div class="w-50 w-third-ns pa2">
-    <div class="ba b--light-gray br2 pa3 h-100">
+    <div class="mx-tile ba b--light-gray br2 pa3 h-100">
       <div class="f7 ttu tracked silver" style="{{ mono }}">{{ tp[0] }}</div>
       <div class="f3 b mv1" style="font-variant-numeric: tabular-nums;">{{ tp[1] | strip }}</div>
       <div class="f7 silver">{{ tp[2] }}</div>
@@ -74,7 +112,7 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   </div>
   {%- endfor -%}
   <div class="w-50 w-third-ns pa2">
-    <div class="ba b--light-gray br2 pa3 h-100">
+    <div class="mx-tile ba b--light-gray br2 pa3 h-100">
       <div class="f7 ttu tracked silver" style="{{ mono }}">Days owned</div>
       <div class="f3 b mv1" style="font-variant-numeric: tabular-nums;">{{ days }}</div>
       <div class="f7 silver">{{ drives.size }} drive{% unless drives.size == 1 %}s{% endunless %} &middot; {{ visits.size }} shop visit{% unless visits.size == 1 %}s{% endunless %}</div>
@@ -226,6 +264,17 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
 </div>
 {%- else -%}<p class="f6 silver">None yet.</p>{%- endif -%}
 
+<h2 class="f5 mt4 mb3">Life so far</h2>
+<ul class="mx-line f6">
+  {%- for t in site.data.miata.timeline %}
+  <li><div class="b">{{ t.year }} &middot; {{ t.title }}</div><div class="silver">{{ t.note }}</div></li>
+  {%- endfor -%}
+  {%- assign story = site.miata | sort: "date" -%}
+  {%- for e in story %}
+  <li class="mx-now"><div class="b">{{ e.date | date: "%b %-d, %Y" }} &middot; <a class="link blue hover-mid-gray" href="{{ e.url | relative_url }}">{{ e.title }}</a></div>{% if e.excerpt %}<div class="silver">{{ e.excerpt | strip_html | truncate: 140 }}</div>{% endif %}</li>
+  {%- endfor %}
+</ul>
+
 <h2 class="f5 mt4 mb2">Milestones</h2>
 <ul class="f6 mt0 pl3 list">
   {%- assign ms = "First drive home|drive1;First shop visit|visit1;1,000 miles|1000;5,000 miles|5000;Running cost under $1 a mile|cpm1;80,000 on the clock|odo80k" | split: ";" -%}
@@ -242,3 +291,5 @@ excerpt: "A 2006 MX-5 Grand Touring, six-speed, Copper Red. Every dollar, every 
   <li class="mb1">{% if done %}<span class="green">&#10003;</span>{% else %}<span class="silver">&#9675;</span>{% endif %} {{ mp[0] }}</li>
   {%- endfor -%}
 </ul>
+
+</div>

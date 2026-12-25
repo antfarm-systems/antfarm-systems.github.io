@@ -333,6 +333,7 @@ needs a redirect from the old path.
 | Money | `_data/miata/ledger.yml` | One entry per expense. **The only source of truth for dollars** — visit pages link to ledger lines, they don't hold their own totals |
 | Market value | `_data/miata/value.yml` | Auction-comps median, refreshed quarterly from the notes repo's comps pull |
 | Drives and visits | `_miata/<date>-<slug>.md` | `kind: drive` or `kind: visit`; layout `miata` comes from a scoped default |
+| Life story | `_data/miata/timeline.yml` | History before the log; drives and visits join the timeline on their own |
 | Dashboard | `miata.html` | Builds itself from the above; nothing to edit as entries are added |
 
 Same reasoning as Inktober: a collection keeps a year of commutes out of `site.posts`,
