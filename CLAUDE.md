@@ -325,6 +325,9 @@ shop visit. It's indexable and shows real dollar figures — both deliberate cho
 The car doesn't have a name yet; the URL stays `/miata/` until it does, and a rename
 needs a redirect from the old path.
 
+Open ideas and follow-ups are in `docs/miata-todo.md`. Check it when picking up Miata work,
+and tick items off there.
+
 ### Where things live
 
 | What | File | Notes |

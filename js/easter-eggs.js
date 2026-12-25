@@ -755,14 +755,33 @@
   // ──────────────────────────────────────────────
   // 7. ANT SCROLL PROGRESS BAR
   // ──────────────────────────────────────────────
+  // On /miata/ pages the critters here and in §9 are little red convertibles.
+  var isMiata = /^\/miata(\/|$)/.test(location.pathname);
+
+  // Side view, top down, nose to the right.
+  function miataSVG(width) {
+    return '<svg width="' + width + '" height="' + (width / 2) + '" viewBox="0 0 40 20" style="display:block" aria-hidden="true">' +
+      '<path d="M2 14 C2 10 4 9 8 9 L15 9 L17 8 L25 8 C32 8 38 10 38 13 L38 15 L2 15 Z" fill="#a8392f"/>' +
+      '<path d="M24 8 L21 3.5" stroke="#444" stroke-width="1.6" fill="none"/>' +
+      '<path d="M14 9 L15 5.5 L17 5.5 L18 9 Z" fill="#b98255"/>' +
+      '<circle cx="10" cy="15" r="3.6" fill="#222"/><circle cx="10" cy="15" r="1.6" fill="#ccc"/>' +
+      '<circle cx="31" cy="15" r="3.6" fill="#222"/><circle cx="31" cy="15" r="1.6" fill="#ccc"/>' +
+      '</svg>';
+  }
   var progressBar = document.createElement('div');
   progressBar.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:3px;z-index:99997;pointer-events:none;';
   var progressTrail = document.createElement('div');
   progressTrail.style.cssText = 'height:100%;width:0%;background:linear-gradient(90deg,transparent 0%,#357edd 60%,#357edd 100%);transition:width 0.1s;border-top-right-radius:2px;border-bottom-right-radius:2px;';
   progressBar.appendChild(progressTrail);
   var progressAnt = document.createElement('div');
-  progressAnt.textContent = '\uD83D\uDC1C';
-  progressAnt.style.cssText = 'position:absolute;top:-8px;font-size:14px;transition:left 0.1s;transform:scaleX(-1);';
+  if (isMiata) {
+    progressAnt.innerHTML = miataSVG(26);
+    progressAnt.style.cssText = 'position:absolute;top:-6px;transition:left 0.1s;';
+    progressTrail.style.background = 'linear-gradient(90deg,transparent 0%,#a8392f 60%,#a8392f 100%)';
+  } else {
+    progressAnt.textContent = '\uD83D\uDC1C';
+    progressAnt.style.cssText = 'position:absolute;top:-8px;font-size:14px;transition:left 0.1s;transform:scaleX(-1);';
+  }
   progressBar.appendChild(progressAnt);
   document.body.appendChild(progressBar);
 
@@ -771,7 +790,7 @@
     var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
     progressTrail.style.width = pct + '%';
-    progressAnt.style.left = 'calc(' + pct + '% - 7px)';
+    progressAnt.style.left = 'calc(' + pct + '% - ' + (isMiata ? 24 : 7) + 'px)';
   }, { passive: true });
 
   // ──────────────────────────────────────────────
@@ -832,7 +851,8 @@
     var dark = isDark();
     for (var i = 0; i < (dark ? 16 : 8); i++) {
       var ant = document.createElement('div');
-      ant.textContent = '\uD83D\uDC1C';
+      if (isMiata) ant.innerHTML = miataSVG(30);
+      else ant.textContent = '\uD83D\uDC1C';
       ant.style.cssText = 'position:fixed;font-size:14px;z-index:99996;pointer-events:none;transition:none;opacity:0;';
       var angle = Math.random() * Math.PI * 2;
       var dist = 200 + Math.random() * 200;
@@ -896,6 +916,7 @@
 
   function scatterAnts() {
     cancelAnimationFrame(idleAnimId);
+    if (isMiata && idleAnts.length) meepMeep(idleAnts[0]);
     for (var i = 0; i < idleAnts.length; i++) {
       var a = idleAnts[i];
       a.el.style.transition = 'opacity 0.3s, top 0.6s, left 0.6s';
@@ -915,6 +936,19 @@
       })(a.el);
     }
     idleAnts = [];
+  }
+
+  function meepMeep(car) {
+    var b = document.createElement('div');
+    b.textContent = 'meep meep!';
+    b.setAttribute('aria-hidden', 'true');
+    b.style.cssText = 'position:fixed;z-index:99997;pointer-events:none;font:700 13px Cousine,monospace;' +
+      'color:#fff;background:#a8392f;padding:2px 8px;border-radius:10px;transition:opacity .5s;';
+    b.style.left = Math.max(4, Math.min(car.x, window.innerWidth - 110)) + 'px';
+    b.style.top = Math.max(4, Math.min(car.y - 22, window.innerHeight - 30)) + 'px';
+    document.body.appendChild(b);
+    setTimeout(function () { b.style.opacity = '0'; }, 700);
+    setTimeout(function () { b.remove(); }, 1300);
   }
 
   // ──────────────────────────────────────────────
