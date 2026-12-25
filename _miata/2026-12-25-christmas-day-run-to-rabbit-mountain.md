@@ -32,3 +32,10 @@ photos:
 Christmas Day drive. West to 75th, south into 73rd, west on Niwot Road to where 71st bends south. U-turn at Monarch, back north to 66, west, then the side roads to the Rabbit Mountain parking lot and back home.
 
 Driving was spirited. Temp stayed steady at 170 and peaked at 190.
+
+### Highlights
+
+- A magpie followed me. For a moment I was worried he would dive bomb me.
+- A huge bird. Either a golden eagle or some other large brown bird, possibly an osprey, but his belly was not white.
+- A family of mule deer, including some babies.
+- Drove past the field of sheep. Hat tip to Top Gear.
