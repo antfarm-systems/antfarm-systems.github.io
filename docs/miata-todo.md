@@ -15,6 +15,18 @@ Luis asks.
       the dashboard.
 - [ ] **Cap the Drives grid** at the last six, with a link to all of them. This gets long first.
 
+## Red-car easter egg (`js/easter-eggs.js`, found 2026-12-25 by reading the code)
+
+- [ ] **Reduced motion:** the idle swarm (§9) ignores `prefers-reduced-motion`; the tunnel
+      traffic (§6) respects it. Skip the swarm when it's set. (Affects the ants too.)
+- [ ] **Jitter at the cursor:** arrived cars will likely flip left/right rapidly. Park them,
+      or only flip when `dx` is more than a few pixels.
+- [ ] **Scroll-bar car:** scrolled back to the top, `left: calc(0% - 24px)` leaves it almost
+      fully off the left edge. Scale the offset with the scroll percentage.
+
+Accepted, don't fix: on phones, scrolling doesn't count as activity, so cars can gather over
+the text after 30s of reading. Luis is fine with it.
+
 ## Other open items
 
 - [ ] Coyote Motors inspection, mid-January: log it with `bin/miata visit`, add costs, clear

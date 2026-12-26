@@ -406,6 +406,20 @@
     });
   }
 
+  // On /miata/ pages the critters in §6, §7 and §9 are little red convertibles.
+  var isMiata = /^\/miata(\/|$)/.test(location.pathname);
+
+  // Side view, top down, nose to the right.
+  function miataSVG(width) {
+    return '<svg width="' + width + '" height="' + (width / 2) + '" viewBox="0 0 40 20" style="display:block" aria-hidden="true">' +
+      '<path d="M2 14 C2 10 4 9 8 9 L15 9 L17 8 L25 8 C32 8 38 10 38 13 L38 15 L2 15 Z" fill="#a8392f"/>' +
+      '<path d="M24 8 L21 3.5" stroke="#444" stroke-width="1.6" fill="none"/>' +
+      '<path d="M14 9 L15 5.5 L17 5.5 L18 9 Z" fill="#b98255"/>' +
+      '<circle cx="10" cy="15" r="3.6" fill="#222"/><circle cx="10" cy="15" r="1.6" fill="#ccc"/>' +
+      '<circle cx="31" cy="15" r="3.6" fill="#222"/><circle cx="31" cy="15" r="1.6" fill="#ccc"/>' +
+      '</svg>';
+  }
+
   // ──────────────────────────────────────────────
   // 6. THE UNDERGROUND — dark mode
   // ──────────────────────────────────────────────
@@ -602,8 +616,9 @@
     for (i = 0; i < antCount; i++) {
       var path = voids[Math.floor(Math.random() * voids.length)];
       var el = document.createElement('div');
-      el.textContent = '🐜';
-      el.style.cssText = 'position:absolute;font-size:12px;opacity:.85;will-change:transform;';
+      if (isMiata) el.innerHTML = miataSVG(22);
+      else el.textContent = '🐜';
+      el.style.cssText = 'position:absolute;font-size:12px;opacity:' + (isMiata ? 1 : 0.85) + ';will-change:transform;';
       layer.appendChild(el);
       tunnelAnts.push({
         el: el, path: path, len: path.getTotalLength(),
@@ -630,7 +645,7 @@
     // Flip when it's heading left so it isn't walking on its back. Orientation
     // is approximate — at 11px nobody is auditing ant anatomy.
     var flip = Math.abs(ang) > 90 ? ' scaleY(-1)' : '';
-    a.el.style.transform = 'translate(' + (p.x - 5.5).toFixed(1) + 'px,' +
+    a.el.style.transform = 'translate(' + (p.x - (isMiata ? 11 : 5.5)).toFixed(1) + 'px,' +
       (p.y - 5.5).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg)' + flip;
   }
 
@@ -755,19 +770,6 @@
   // ──────────────────────────────────────────────
   // 7. ANT SCROLL PROGRESS BAR
   // ──────────────────────────────────────────────
-  // On /miata/ pages the critters here and in §9 are little red convertibles.
-  var isMiata = /^\/miata(\/|$)/.test(location.pathname);
-
-  // Side view, top down, nose to the right.
-  function miataSVG(width) {
-    return '<svg width="' + width + '" height="' + (width / 2) + '" viewBox="0 0 40 20" style="display:block" aria-hidden="true">' +
-      '<path d="M2 14 C2 10 4 9 8 9 L15 9 L17 8 L25 8 C32 8 38 10 38 13 L38 15 L2 15 Z" fill="#a8392f"/>' +
-      '<path d="M24 8 L21 3.5" stroke="#444" stroke-width="1.6" fill="none"/>' +
-      '<path d="M14 9 L15 5.5 L17 5.5 L18 9 Z" fill="#b98255"/>' +
-      '<circle cx="10" cy="15" r="3.6" fill="#222"/><circle cx="10" cy="15" r="1.6" fill="#ccc"/>' +
-      '<circle cx="31" cy="15" r="3.6" fill="#222"/><circle cx="31" cy="15" r="1.6" fill="#ccc"/>' +
-      '</svg>';
-  }
   var progressBar = document.createElement('div');
   progressBar.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:3px;z-index:99997;pointer-events:none;';
   var progressTrail = document.createElement('div');
