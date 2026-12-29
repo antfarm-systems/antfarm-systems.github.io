@@ -1,0 +1,14 @@
+# Photos from Amy, the previous owner, shown under the car's history on /miata/.
+# Her pictures, not Luis's: uploaded straight to the CDN (metadata stripped), NOT through
+# bin/prepare-photo, which would stamp Luis's copyright on them. License plates are OK here
+# (Luis, 2026-12-29). Files live at public/antfarm/miata-2006-history/.
+credit: Amy
+base: https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006-history
+photos:
+  - { file: amy-2.jpg, alt: "The red Miata with its top down on a desert street, cactus and gravel yards behind, someone waving from the driver's seat" }
+  - { file: amy-4.jpg, alt: "The Miata parked on the shoulder of a mountain road lined with tall pines" }
+  - { file: amy-1.jpg, alt: "The Miata pulled over beside a green mountain meadow and a forest of dead and living pines" }
+  - { file: amy-6.jpg, alt: "Two people in the Miata with the top down, high above the plains on a mountain road" }
+  - { file: amy-3.jpg, alt: "The Miata from behind with its tan top up, on a gravel pull-off among big pink boulders under dark clouds" }
+  - { file: amy-5.jpg, alt: "The Miata at a gravel turnout below a bare mountainside streaked with snow" }
+  - { file: amy-7.jpg, alt: "The Miata's nose in the foreground, looking down over rocks and hazy mountain ridges" }
