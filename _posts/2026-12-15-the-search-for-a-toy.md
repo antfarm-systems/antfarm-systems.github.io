@@ -5,6 +5,12 @@ excerpt: "Spoiler: Miata is always the answer."
 author: luis
 tags:
   - miata
+photo_architecture:
+  src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/miata-scout-architecture.jpg"
+  alt: "Architecture diagram of the Miata scout: an EventBridge schedule starts a Lambda, which runs an agent harness in a Lambda MicroVM; its tools browse listing sites and write to S3, DynamoDB and SQS; an off-cloud worker reads the queue and posts to a Busy Bar"
+  width: 2048
+  height: 832
+  exif: false
 photo_busybar:
   src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/busy-bar-alert.jpg"
   alt: "A Busy Bar on a cluttered desk, its green dot-matrix display reading '99 NB MT, next to an AWS lens cloth"
@@ -31,6 +37,10 @@ Miata fans know that Miata is a recursive acronym for **M**iata **i**s **a**lway
 Searching for the right Miata is an adventure in itself. I remember test driving an NA (first gen, with the pop-up headlights) and it was a blast. I knew I wanted an older one, and had settled on the NB (second gen) because it's small like the original but has some updates. Due to regulations for pedestrian safety, pop-up headlights went away. --I don't fully understand this. I think hitting a pedestrian with your car is 90% of the injury; the pop-up headlights aren't gonna hurt that much more. Just pay attention and don't hit people.--
 
 So, me being in tech and wanting to overdo it, I created a workflow that uses an EventBridge schedule to trigger a Lambda microVM with an open-source agentic harness. The harness has tools to scrape sites including Cars & Bids, Bring a Trailer and more. It uses models on Bedrock to run through my requirements, posts cars to track to DynamoDB, and sends a message to SQS. Then at home I have a container running on an N95 box in my basement that polls the SQS queue and posts a message to the Busy Bar on my desk.
+
+{% include photo.html photo=page.photo_architecture %}
+
+[See the full-size diagram]({{ page.photo_architecture.src }}).
 
 {% include photo.html photo=page.photo_busybar %}
 
