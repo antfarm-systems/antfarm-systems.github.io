@@ -56,6 +56,4 @@ We picked up the car the next day, after the wire cleared. It was sunny, with a 
 
 Now, being a 21-year-old car, even with a great maintenance history, it's gonna need something.
 
-<https://www.luiscerezo.org/miata-2006-inspection-request/>
-
-I'll post more stories here in the [Miata section](/miata/).
+I'll post more stories here in the [Miata section](/miata/).  As well as all the fun drives. (scroll down)

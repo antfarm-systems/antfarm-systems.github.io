@@ -16,7 +16,17 @@ photo_drive_home:
   width: 1536
   height: 962
   exif: false
+photo_home:
+  src: "https://dlt23dunpqfwk.cloudfront.net/antfarm/miata-2006/home-from-erie.jpg"
+  alt: "The Copper Red Miata, soft top up, parked in the driveway in bright winter sun"
+  width: 2048
+  height: 878
+  exif: false
 ---
 {% include photo.html photo=page.photo_drive_home %}
 
 feels like was in the 20's. still had to drive with the top down.
+
+Home, in our driveway.
+
+{% include photo.html photo=page.photo_home %}
